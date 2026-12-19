@@ -1,0 +1,52 @@
+name: forgecart
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: forgecart-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-forgecart}
+      POSTGRES_USER: ${POSTGRES_USER:-forgecart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - forgecart-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-forgecart} -d ${POSTGRES_DB:-forgecart}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      - forgecart-network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: forgecart-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-forgecart}
+      DB_USERNAME: ${POSTGRES_USER:-forgecart}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+      JWT_SECRET: ${JWT_SECRET:-Zm9yZ2VjYXJ0LWRldmVsb3BtZW50LWtleS1tdXN0LWJlLWNoYW5nZWQ=}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-30}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-ForgeCart Administrator}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    networks:
+      - forgecart-network
+
+volumes:
+  forgecart-postgres-data:
+
+networks:
+  forgecart-network:
+    driver: bridge
