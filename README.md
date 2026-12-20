@@ -1,5 +1,4 @@
 <div align="center">
-  <img src="docs/assets/forgecart-banner.svg" alt="ForgeCart — Modular Commerce Backend" width="100%" />
   <br />
   <a href="#features"><img src="https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" /></a>
   <a href="#features"><img src="https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" alt="Spring Boot 4.2" /></a>
